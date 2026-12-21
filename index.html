@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js 'sha256-kJyzSPScxLZalZ5d7JgIZv/6eonX3++oK7EvQzRRMJw=' 'sha256-tDOUiaM2dWbpQ5UNgkXIXW9Xf3ELXsUHl38zRl8Zyfw='; style-src 'sha256-cVxQutp24VWDLHzPCDVulAksfpMbwrUOUDJBVJJTKkQ='; img-src 'self' data:; connect-src https://obfcjlezpdnnjgjxpkjb.supabase.co wss://obfcjlezpdnnjgjxpkjb.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ploeg Tally">
+<title>Ploeg Tally</title>
+<style>:root{
+  --bg:#f5f5f7;--panel:#fff;--field:#f2f2f4;--hover:#ececf0;--text:#1d1d1f;--text2:#6e6e73;--sep:rgba(60,60,67,.14);
+  --blue:#0066cc;--fill:#0071e3;--red:#e5251f;--green:#1fa34a;--orange:#c96f00;
+  --r:12px;--r-s:8px;--sh:0 1px 2px rgba(0,0,0,.06),0 4px 16px rgba(0,0,0,.05);
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#1c1c1e;--panel:#2c2c2e;--field:#3a3a3c;--hover:#3a3a3c;--text:#f2f2f7;--text2:#a1a1a6;--sep:rgba(255,255,255,.12);
+  --blue:#4da3ff;--fill:#0a6fe0;--sh:none;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#1c1c1e;--panel:#2c2c2e;--field:#3a3a3c;--hover:#3a3a3c;--text:#f2f2f7;--text2:#a1a1a6;--sep:rgba(255,255,255,.12);--blue:#4da3ff;--fill:#0a6fe0;--sh:none;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.45 var(--font);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--fill) 55%,transparent);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:24px 16px 64px}
+.top{display:flex;align-items:center;gap:12px;margin:4px 0 24px}
+.top h1{font-size:24px;line-height:1.15;letter-spacing:-.02em;margin:0;flex:1}
+.logo{width:36px;height:36px;border-radius:9px;background:var(--red);display:grid;place-items:center;flex:none}
+.logo i{width:12px;height:12px;border-radius:50%;background:#fff}
+.sub{color:var(--text2);margin:-16px 0 24px}
+h2{font-size:13px;font-weight:600;text-transform:none;color:var(--text2);margin:24px 4px 8px}
+.group{background:var(--panel);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 16px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;border-top:1px solid var(--sep)}
+.row .main{flex:1;min-width:0}
+.row .main b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .main small{display:block;color:var(--text2);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button.row{width:100%;border:0;background:none;text-align:left;cursor:pointer}
+button.row:hover{background:var(--hover)}
+.chev{color:var(--text2);flex:none}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--text2)}
+.dot.on{background:var(--green)}.dot.off{background:var(--red)}
+label.f{display:block;padding:8px 16px}
+label.f span{display:block;font-size:13px;color:var(--text2);margin-bottom:4px}
+input[type=text],input[type=password],select{width:100%;padding:10px 12px;border-radius:var(--r-s);border:1px solid transparent;background:var(--field);min-height:44px}
+input:focus{border-color:var(--fill);outline:none}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{border:0;border-radius:var(--r-s);padding:10px 16px;min-height:44px;background:var(--field);cursor:pointer;font-weight:500}
+.btn:hover{background:var(--hover)}
+.btn.pri{background:var(--fill);color:#fff}.btn.pri:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--red)}
+.btn.sm{padding:6px 12px;min-height:32px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+.link{background:none;border:0;color:var(--blue);cursor:pointer;padding:8px 4px}
+.err{color:var(--red);min-height:20px;margin:8px 4px 0;font-size:14px}
+.note{color:var(--text2);font-size:13px;margin:8px 4px}
+.pill{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--field);color:var(--text2);flex:none}
+.pill.blue{background:color-mix(in srgb,var(--fill) 15%,transparent);color:var(--blue)}
+.code{font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--field);padding:10px 12px;border-radius:var(--r-s);word-break:break-all;user-select:all}
+.tabs{display:flex;gap:4px;background:var(--field);padding:3px;border-radius:10px;margin:0 0 16px}
+.tabs button{flex:1;border:0;background:none;padding:8px;border-radius:8px;cursor:pointer;font-weight:500;color:var(--text2)}
+.tabs button.on{background:var(--panel);color:var(--text);box-shadow:var(--sh)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d1d1f;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;max-width:90vw}
+dialog{border:0;border-radius:14px;padding:0;background:var(--bg);color:var(--text);width:min(440px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+dialog .dh{padding:16px 16px 0;font-weight:600;font-size:17px}
+dialog .db{padding:8px 0}
+dialog .df{display:flex;justify-content:flex-end;gap:8px;padding:8px 16px 16px}
+.chk{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:6px 16px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--fill)}
+
+/* ---------- tallyweergave ---------- */
+.tv{position:fixed;inset:0;display:flex;flex-direction:column;background:#3a3a3c;color:#fff;transition:background .12s}
+.tv.live{background:var(--red)}.tv.pvw{background:var(--green)}.tv.stale{background:#3a3a3c}
+.tv .bar{display:flex;align-items:center;gap:8px;padding:max(12px,env(safe-area-inset-top)) 16px 12px}
+.tv .bar .btn{background:rgba(255,255,255,.18);color:#fff}
+.tv .bar .sp{flex:1;font-size:14px;opacity:.85;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv .mid{flex:1;display:grid;place-items:center;text-align:center;padding:16px;cursor:pointer}
+.tv .state{font-size:clamp(56px,18vw,160px);font-weight:800;letter-spacing:-.03em;line-height:1}
+.tv .cam{font-size:clamp(22px,6vw,40px);font-weight:600;margin-top:12px;opacity:.95}
+.tv .hint{font-size:14px;opacity:.75;margin-top:16px}
+.tv .foot{padding:12px 16px max(16px,env(safe-area-inset-bottom));font-size:13px;opacity:.8;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;padding:8px 16px 16px}
+.grid button{border:0;border-radius:10px;min-height:64px;background:var(--field);cursor:pointer;font-weight:600;padding:8px}
+.grid button small{display:block;font-weight:400;font-size:12px;color:var(--text2)}
+.grid button.on{background:var(--fill);color:#fff}.grid button.on small{color:#fff}
+@media (prefers-reduced-motion:reduce){.tv{transition:none}}
+.blue{color:var(--blue)}.danger-t{color:var(--red)}
+input,select,textarea{font-size:16px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
+<script>window.__CFG__={"url": "https://obfcjlezpdnnjgjxpkjb.supabase.co", "key": "sb_publishable_bfqwp25C_GTWGr6P2Xd-pw_TlFAj3vB", "domain": "tally.ploegvisuals.nl", "appUrl": "https://tally.ploegvisuals.nl/"};</script>
+<script>"use strict";
+if (window.top !== window.self) { try { window.top.location = window.location.href; } catch (e) { document.documentElement.innerHTML = ''; throw new Error('frame'); } }
+/* Ploeg Tally online — tally.ploegvisuals.nl */
+const CFG = window.__CFG__; // { url, key, domain, appUrl }
+const sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: 'plg-tally' } });
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const app = $('#app');
+let ME = null, CHAN = null, WAKE = null;
+const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } } };
+const CHEV = '<svg class="chev" width="8" height="13" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5 6.5 6.5 1.5 11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const LOGO = '<div class="logo" aria-hidden="true"><i></i></div>';
+
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2800); }
+async function call(action, body = {}) {
+  const { data, error } = await sb.functions.invoke('tally-account', { body: { action, ...body } });
+  if (error) { let m = error.message; try { const j = await error.context.json(); if (j.error) m = j.error; } catch (e) { } throw new Error(m); }
+  if (data?.error) throw new Error(data.error);
+  return data;
+}
+const emailOf = u => `${String(u).trim().toLowerCase()}@${CFG.domain}`;
+function stopChannel() { if (CHAN) { sb.removeChannel(CHAN); CHAN = null; } if (WAKE) { WAKE.release().catch(() => { }); WAKE = null; } }
+
+/* dialoog met formulier; onSubmit gooit een fout -> tonen */
+function dlg({ title, body, submit = 'Opslaan', cancel = 'Annuleren', danger = false, onSubmit }) {
+  const d = document.createElement('dialog');
+  d.innerHTML = `<form method="dialog"><div class="dh">${esc(title)}</div><div class="db">${body}</div><p class="err" id="derr" role="alert"></p>
+    <div class="df"><button type="button" class="btn" data-x>${esc(cancel)}</button>${submit ? `<button class="btn ${danger ? 'danger' : 'pri'}" type="submit">${esc(submit)}</button>` : ''}</div></form>`;
+  document.body.appendChild(d); d.showModal();
+  const close = () => { d.close(); d.remove(); };
+  d.querySelector('[data-x]').onclick = close;
+  d.addEventListener('cancel', close);
+  d.querySelector('form').onsubmit = async e => {
+    e.preventDefault(); const b = d.querySelector('[type=submit]'); b.disabled = true;
+    try { await onSubmit?.(d); close(); } catch (er) { $('#derr', d).textContent = er.message; b.disabled = false; }
+  };
+  return d;
+}
+
+/* ---------------- routering ---------------- */
+function go(hash) { if (location.hash !== hash) location.hash = hash; else route(); }
+window.addEventListener('hashchange', route);
+async function route() {
+  stopChannel();
+  const q = new URLSearchParams(location.search);
+  const inv = q.get('uitnodiging');
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { ME = null; return inv ? viewInvite(inv) : viewLogin(); }
+  if (!ME || ME.id !== session.user.id) {
+    const { data: p } = await sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
+    if (!p || !p.active) { await sb.auth.signOut(); return viewLogin('Dit account staat uit. Vraag de beheerder.'); }
+    ME = p;
+  }
+  if (inv) return viewInvite(inv);
+  if (ME.must_change_pw) return viewChangePw(true);
+  const h = location.hash.slice(1);
+  if (h.startsWith('p/')) return viewTally(h.slice(2));
+  if (h === 'beheer' && ME.is_admin) return viewAdmin();
+  if (h.startsWith('beheer/p/') && ME.is_admin) return viewAdminProject(h.slice(9));
+  if (h === 'beheer/accounts' && ME.is_admin) return viewAccounts();
+  if (h === 'wachtwoord') return viewChangePw(false);
+  return viewProjects();
+}
+
+/* ---------------- inloggen ---------------- */
+function viewLogin(msg = '') {
+  app.innerHTML = `<main class="wrap"><div class="top">${LOGO}<h1>Ploeg Tally</h1></div>
+  <form id="lf" class="group" autocomplete="on">
+    <label class="f"><span>Gebruikersnaam</span><input id="lu" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+    <label class="f"><span>Wachtwoord</span><input id="lp" type="password" autocomplete="current-password" required></label>
+    <div class="row"><button class="btn pri" type="submit">Inloggen</button></div>
+  </form><p class="err" id="le" role="alert">${esc(msg)}</p>
+  <p class="note">Nog geen account? Open de uitnodigingslink die je van de regie kreeg.</p></main>`;
+  $('#lu').focus();
+  $('#lf').onsubmit = async e => {
+    e.preventDefault(); const b = $('#lf [type=submit]'); b.disabled = true; $('#le').textContent = '';
+    const { error } = await sb.auth.signInWithPassword({ email: emailOf($('#lu').value), password: $('#lp').value });
+    if (error) { $('#le').textContent = 'Gebruikersnaam of wachtwoord klopt niet.'; b.disabled = false; return; }
+    ME = null; route();
+  };
+}
+
+function viewChangePw(forced) {
+  app.innerHTML = `<main class="wrap"><div class="top">${LOGO}<h1>${forced ? 'Kies je eigen wachtwoord' : 'Wachtwoord wijzigen'}</h1></div>
+  ${forced ? '<p class="sub">Je logt in met een tijdelijk wachtwoord. Kies nu een eigen wachtwoord van minimaal 8 tekens.</p>' : ''}
+  <form id="pf" class="group">
+    <input type="text" autocomplete="username" value="${esc(ME.username)}" hidden>
+    <label class="f"><span>Nieuw wachtwoord</span><input id="p1" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label class="f"><span>Herhaal wachtwoord</span><input id="p2" type="password" autocomplete="new-password" minlength="8" required></label>
+    <div class="row"><button class="btn pri" type="submit">Opslaan</button>${forced ? '' : '<button class="btn" type="button" id="pb">Annuleren</button>'}</div>
+  </form><p class="err" id="pe" role="alert"></p></main>`;
+  $('#p1').focus();
+  if (!forced) $('#pb').onclick = () => go('#');
+  $('#pf').onsubmit = async e => {
+    e.preventDefault();
+    if ($('#p1').value !== $('#p2').value) return $('#pe').textContent = 'De wachtwoorden zijn niet gelijk.';
+    if ($('#p1').value.length < 8) return $('#pe').textContent = 'Minimaal 8 tekens.';
+    const { error } = await sb.auth.updateUser({ password: $('#p1').value });
+    if (error) return $('#pe').textContent = /same|different/i.test(error.message) ? 'Kies een ander wachtwoord dan het tijdelijke.' : 'Opslaan lukte niet: ' + error.message;
+    await call('pw-changed').catch(() => { });
+    ME.must_change_pw = false; toast('Wachtwoord opgeslagen'); go('#');
+  };
+}
+
+/* ---------------- uitnodiging ---------------- */
+async function viewInvite(token) {
+  app.innerHTML = `<main class="wrap"><div class="top">${LOGO}<h1>Uitnodiging</h1></div><p class="note">Even laden…</p></main>`;
+  let info;
+  try { info = await call('invite-info', { token }); }
+  catch (e) { app.innerHTML = `<main class="wrap"><div class="top">${LOGO}<h1>Uitnodiging</h1></div><p class="err">${esc(e.message)}</p><button class="btn" id="ib">Naar inloggen</button></main>`; $('#ib').onclick = () => { history.replaceState(null, '', location.pathname); route(); }; return; }
+  const done = () => { history.replaceState(null, '', location.pathname); ME = null; go('#'); };
+  if (ME) {
+    app.innerHTML = `<main class="wrap"><div class="top">${LOGO}<h1>${esc(info.project)}</h1></div>
+      <p class="sub">Je bent uitgenodigd voor dit project. Je bent ingelogd als ${esc(ME.name)}.</p>
+      <div class="btns"><button class="btn pri" id="ij">Toevoegen aan mijn projecten</button><button class="btn" id="io">Ander account</button></div><p class="err" id="ie" role="alert"></p></main>`;
+    $('#ij').onclick = async () => { try { await call('join', { token }); toast('Toegevoegd'); done(); } catch (e) { $('#ie').textContent = e.message; } };
+    $('#io').onclick = async () => { await sb.auth.signOut(); ME = null; route(); };
+    return;
+  }
+  app.innerHTML = `<main class="wrap"><div class="top">${LOGO}<h1>${esc(info.project)}</h1></div>
+    <p class="sub">Je bent uitgenodigd om de tally van dit project te volgen.</p>
+    <div class="tabs" role="tablist"><button role="tab" class="on" data-t="new" aria-selected="true">Nieuw account</button><button role="tab" data-t="old" aria-selected="false">Ik heb al een account</button></div>
+    <div id="ibox"></div><p class="err" id="ie" role="alert"></p></main>`;
+  const show = t => {
+    app.querySelectorAll('.tabs button').forEach(b => { b.classList.toggle('on', b.dataset.t === t); b.setAttribute('aria-selected', b.dataset.t === t); });
+    $('#ie').textContent = '';
+    $('#ibox').innerHTML = t === 'new' ? `<form id="nf" class="group">
+      <label class="f"><span>Je naam</span><input id="nn" type="text" autocomplete="name" required maxlength="60"></label>
+      <label class="f"><span>Gebruikersnaam (om mee in te loggen)</span><input id="nu" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required pattern="[a-zA-Z0-9._\\-]{2,32}"></label>
+      <label class="f"><span>Wachtwoord (minimaal 8 tekens)</span><input id="np" type="password" autocomplete="new-password" minlength="8" required></label>
+      <div class="row"><button class="btn pri" type="submit">Account maken</button></div></form>`
+      : `<form id="of" class="group">
+      <label class="f"><span>Gebruikersnaam</span><input id="ou" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+      <label class="f"><span>Wachtwoord</span><input id="op" type="password" autocomplete="current-password" required></label>
+      <div class="row"><button class="btn pri" type="submit">Inloggen en toevoegen</button></div></form>`;
+    if (t === 'new') $('#nf').onsubmit = async e => {
+      e.preventDefault(); const b = $('#nf [type=submit]'); b.disabled = true; $('#ie').textContent = '';
+      try {
+        const r = await call('signup', { token, name: $('#nn').value, username: $('#nu').value, password: $('#np').value });
+        const { error } = await sb.auth.signInWithPassword({ email: r.email, password: $('#np').value });
+        if (error) throw new Error('Account gemaakt, maar inloggen lukte niet. Probeer in te loggen.');
+        toast('Welkom!'); done();
+      } catch (er) { $('#ie').textContent = er.message; b.disabled = false; }
+    };
+    else $('#of').onsubmit = async e => {
+      e.preventDefault(); const b = $('#of [type=submit]'); b.disabled = true; $('#ie').textContent = '';
+      const { error } = await sb.auth.signInWithPassword({ email: emailOf($('#ou').value), password: $('#op').value });
+      if (error) { $('#ie').textContent = 'Gebruikersnaam of wachtwoord klopt niet.'; b.disabled = false; return; }
+      try { await call('join', { token }); toast('Toegevoegd'); done(); } catch (er) { $('#ie').textContent = er.message; b.disabled = false; }
+    };
+  };
+  app.querySelectorAll('.tabs button').forEach(b => b.onclick = () => show(b.dataset.t));
+  show('new');
+}
+
+/* ---------------- projecten ---------------- */
+async function myProjects() {
+  if (ME.is_admin) { const { data } = await sb.from('projects').select('*').order('created_at', { ascending: false }); return data || []; }
+  const { data } = await sb.from('projects').select('*').eq('active', true).order('name'); return data || [];
+}
+async function viewProjects() {
+  const list = await myProjects();
+  const shown = ME.is_admin ? list.filter(p => p.active) : list;
+  if (!ME.is_admin && shown.length === 1 && !sessionStorage.getItem('plg-chose')) { sessionStorage.setItem('plg-chose', '1'); return go('#p/' + shown[0].id); }
+  app.innerHTML = `<main class="wrap"><div class="top">${LOGO}<h1>Projecten</h1></div><p class="sub">Ingelogd als ${esc(ME.name)}</p>
+    ${shown.length ? `<div class="group">${shown.map(p => `<button class="row" data-p="${esc(p.id)}"><span class="main"><b>${esc(p.name)}</b>${p.notes ? `<small>${esc(p.notes)}</small>` : ''}</span>${CHEV}</button>`).join('')}</div>`
+      : `<p class="note">Je zit nog in geen enkel project. Open de uitnodigingslink die je van de regie kreeg.</p>`}
+    <h2>Account</h2><div class="group">
+      ${ME.is_admin ? `<button class="row" data-go="#beheer"><span class="main"><b>Beheer</b><small>Projecten, accounts, links en ATEM-koppeling</small></span>${CHEV}</button>` : ''}
+      <button class="row" data-go="#wachtwoord"><span class="main"><b>Wachtwoord wijzigen</b></span>${CHEV}</button>
+      <button class="row" id="lo"><span class="main"><b>Uitloggen</b></span></button></div></main>`;
+  app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => go('#p/' + b.dataset.p));
+  app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+  $('#lo').onclick = async () => { await sb.auth.signOut(); ME = null; sessionStorage.removeItem('plg-chose'); go('#'); };
+}
+
+/* ---------------- tally ---------------- */
+async function viewTally(pid) {
+  const { data: proj } = await sb.from('projects').select('*').eq('id', pid).maybeSingle();
+  if (!proj) { toast('Dit project is niet (meer) beschikbaar.'); return go('#'); }
+  let st = null, cam = parseInt(ls.get('plg-cam-' + pid) || '0', 10) || 0, lastLive = false;
+  const { data: s0 } = await sb.from('tally_state').select('*').eq('project_id', pid).maybeSingle();
+  st = s0;
+  const name = id => { const s = (st?.sources || []).find(x => x.id === id); return s ? (s.long || s.short || 'Ingang ' + id) : 'Ingang ' + id; };
+  const stale = () => !st || !st.connected || (Date.now() - new Date(st.updated_at).getTime() > 45000);
+  function render() {
+    if (!cam) return pick();
+    const bits = st?.tally?.[String(cam)] || 0, old = stale();
+    const live = !old && (bits & 1), pvw = !old && !live && (bits & 2);
+    const cls = old ? 'stale' : live ? 'live' : pvw ? 'pvw' : '';
+    if (live && !lastLive && navigator.vibrate) navigator.vibrate([120, 60, 120]);
+    lastLive = !!live;
+    const why = !st ? 'Nog geen gegevens van de regie' : !st.connected ? 'De regie is niet met de ATEM verbonden' : 'Geen verbinding met de regie';
+    app.innerHTML = `<div class="tv ${cls}" role="main" aria-live="polite">
+      <div class="bar"><button class="btn sm" id="tb" aria-label="Terug naar projecten">‹ Projecten</button><span class="sp">${esc(proj.name)}</span><button class="btn sm" id="tc">Camera</button></div>
+      <div class="mid" id="tm"><div><div class="state">${old ? '—' : live ? 'LIVE' : pvw ? 'PREVIEW' : 'VRIJ'}</div><div class="cam">${esc(name(cam))}</div>
+      ${old ? `<div class="hint">${esc(why)}</div>` : ''}</div></div>
+      <div class="foot">${old ? 'Wacht tot de regie online is' : 'Tik op het scherm om van camera te wisselen'}</div></div>`;
+    $('#tb').onclick = () => { sessionStorage.setItem('plg-chose', '1'); go('#'); };
+    $('#tc').onclick = pick; $('#tm').onclick = pick;
+  }
+  function pick() {
+    const srcs = (st?.sources || []).filter(s => s.id > 0 && s.id < 1000);
+    const list = srcs.length ? srcs : Array.from({ length: 8 }, (_, i) => ({ id: i + 1, long: 'Ingang ' + (i + 1), short: String(i + 1) }));
+    app.innerHTML = `<main class="wrap"><div class="top">${LOGO}<h1>Welke camera ben jij?</h1></div><p class="sub">${esc(proj.name)}</p>
+      <div class="group"><div class="grid">${list.map(s => `<button data-c="${s.id}" class="${s.id === cam ? 'on' : ''}">${esc(s.short || s.id)}<small>${esc(s.long)}</small></button>`).join('')}</div></div>
+      <div class="btns"><button class="btn" id="pb">‹ Projecten</button></div></main>`;
+    app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { cam = +b.dataset.c; ls.set('plg-cam-' + pid, cam); render(); });
+    $('#pb').onclick = () => { sessionStorage.setItem('plg-chose', '1'); go('#'); };
+  }
+  render();
+  CHAN = sb.channel('tally-' + pid).on('postgres_changes', { event: '*', schema: 'public', table: 'tally_state', filter: 'project_id=eq.' + pid }, p => { if (p.new && p.new.project_id) { st = p.new; if (app.querySelector('.tv')) render(); } }).subscribe();
+  const tick = setInterval(() => { if (!location.hash.startsWith('#p/')) return clearInterval(tick); if (app.querySelector('.tv')) render(); }, 5000);
+  try { if (navigator.wakeLock) WAKE = await navigator.wakeLock.request('screen'); } catch (e) { }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && location.hash.startsWith('#p/')) route(); });
+
+/* ---------------- beheer ---------------- */
+async function viewAdmin() {
+  const [{ data: projs }, { data: states }] = await Promise.all([
+    sb.from('projects').select('*').order('created_at', { ascending: false }),
+    sb.from('tally_state').select('project_id, connected, updated_at')]);
+  const live = id => { const s = (states || []).find(x => x.project_id === id); return s && s.connected && Date.now() - new Date(s.updated_at).getTime() < 45000; };
+  app.innerHTML = `<main class="wrap"><div class="top">${LOGO}<h1>Beheer</h1></div>
+    <h2>Projecten</h2><div class="group">${(projs || []).map(p => `<button class="row" data-p="${esc(p.id)}"><span class="dot ${live(p.id) ? 'on' : ''}" aria-hidden="true"></span><span class="main"><b>${esc(p.name)}</b><small>${live(p.id) ? 'ATEM online' : 'Geen ATEM verbonden'}${p.active ? '' : ' · uitgezet'}</small></span>${CHEV}</button>`).join('') || '<div class="row"><span class="main"><small>Nog geen projecten</small></span></div>'}
+      <button class="row" id="np"><span class="main"><b class="blue">+ Nieuw project</b></span></button></div>
+    <h2>Accounts</h2><div class="group"><button class="row" id="ac"><span class="main"><b>Accounts beheren</b><small>Aanmaken, wijzigen, wachtwoorden</small></span>${CHEV}</button></div>
+    <div class="btns"><button class="btn" id="bb">‹ Terug</button></div></main>`;
+  app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => go('#beheer/p/' + b.dataset.p));
+  $('#ac').onclick = () => go('#beheer/accounts'); $('#bb').onclick = () => go('#');
+  $('#np').onclick = () => dlg({ title: 'Nieuw project', submit: 'Aanmaken',
+    body: `<label class="f"><span>Naam</span><input id="dn" type="text" required maxlength="80" placeholder="bijv. Kerstdienst 2026"></label><label class="f"><span>Omschrijving (optioneel)</span><input id="dd" type="text" maxlength="120"></label>`,
+    onSubmit: async d => { const { data, error } = await sb.from('projects').insert({ name: $('#dn', d).value.trim(), notes: $('#dd', d).value.trim() || null }).select().single(); if (error) throw new Error(error.message); setTimeout(() => go('#beheer/p/' + data.id)); } });
+}
+
+async function viewAdminProject(pid) {
+  const [{ data: p }, { data: mem }, { data: inv }, { data: users }, { data: st }] = await Promise.all([
+    sb.from('projects').select('*').eq('id', pid).maybeSingle(),
+    sb.from('project_members').select('user_id').eq('project_id', pid),
+    sb.from('invites').select('*').eq('project_id', pid).eq('active', true).maybeSingle(),
+    sb.from('profiles').select('id, username, name, active').order('name'),
+    sb.from('tally_state').select('*').eq('project_id', pid).maybeSingle()]);
+  if (!p) return go('#beheer');
+  const memIds = new Set((mem || []).map(m => m.user_id));
+  const link = inv ? `${CFG.appUrl}?uitnodiging=${inv.token}` : '';
+  const online = st && st.connected && Date.now() - new Date(st.updated_at).getTime() < 45000;
+  const ago = st ? Math.round((Date.now() - new Date(st.updated_at).getTime()) / 1000) : null;
+  app.innerHTML = `<main class="wrap"><div class="top">${LOGO}<h1>${esc(p.name)}</h1></div>
+    <h2>ATEM-koppeling</h2><div class="group">
+      <div class="row"><span class="dot ${online ? 'on' : ''}" aria-hidden="true"></span><span class="main"><b>${online ? 'Online' : 'Niet verbonden'}</b><small>${st ? `${esc(st.product || 'ATEM')} · laatste bericht ${ago < 120 ? ago + ' s' : Math.round(ago / 60) + ' min'} geleden` : 'Nog nooit iets ontvangen'}</small></span></div>
+      <button class="row" id="pk"><span class="main"><b>Projectsleutel maken</b><small>Voor PLG Studio op de Mac. Een nieuwe sleutel maakt de oude ongeldig.</small></span>${CHEV}</button></div>
+    <h2>Uitnodigingslink</h2><div class="group">
+      ${inv ? `<div class="row"><span class="main"><div class="code">${esc(link)}</div></span></div>
+        <div class="row"><button class="btn sm" id="ic">Kopiëren</button><button class="btn sm" id="in">Nieuwe link</button><button class="btn sm danger" id="is">Link uitzetten</button></div>`
+      : `<div class="row"><span class="main"><small>Geen actieve link</small></span><button class="btn sm pri" id="in">Link maken</button></div>`}</div>
+    <p class="note">Wie zich via deze link aanmeldt, zit direct in dit project. Met een nieuwe link werkt de oude niet meer.</p>
+    <h2>Leden (${memIds.size})</h2><div class="group">
+      ${(users || []).map(u => `<label class="chk"><span>${esc(u.name)} <span class="note">@${esc(u.username)}${u.active ? '' : ' · uit'}</span></span><input type="checkbox" data-u="${esc(u.id)}" ${memIds.has(u.id) ? 'checked' : ''}></label>`).join('')}</div>
+    <h2>Project</h2><div class="group">
+      <button class="row" id="pr"><span class="main"><b>Naam en omschrijving wijzigen</b></span>${CHEV}</button>
+      <label class="chk"><span>Project actief</span><input type="checkbox" id="pa" ${p.active ? 'checked' : ''}></label>
+      <button class="row" id="pd"><span class="main"><b class="danger-t">Project verwijderen</b></span></button></div>
+    <div class="btns"><button class="btn" id="bb">‹ Beheer</button><button class="btn" id="po">Tally openen</button></div></main>`;
+  const reload = () => viewAdminProject(pid);
+  $('#bb').onclick = () => go('#beheer'); $('#po').onclick = () => go('#p/' + pid);
+  $('#ic') && ($('#ic').onclick = () => navigator.clipboard.writeText(link).then(() => toast('Link gekopieerd')));
+  $('#in').onclick = async () => { try { await call('new-invite', { project_id: pid }); toast('Nieuwe link gemaakt'); reload(); } catch (e) { toast(e.message); } };
+  $('#is') && ($('#is').onclick = async () => { await call('stop-invite', { project_id: pid }); toast('Link uitgezet'); reload(); });
+  app.querySelectorAll('[data-u]').forEach(c => c.onchange = async () => {
+    const r = c.checked ? await sb.from('project_members').insert({ project_id: pid, user_id: c.dataset.u }) : await sb.from('project_members').delete().eq('project_id', pid).eq('user_id', c.dataset.u);
+    if (r.error) { toast(r.error.message); c.checked = !c.checked; } else toast(c.checked ? 'Toegevoegd' : 'Verwijderd uit project');
+  });
+  $('#pa').onchange = async e => { const { error } = await sb.from('projects').update({ active: e.target.checked }).eq('id', pid); toast(error ? error.message : e.target.checked ? 'Project staat aan' : 'Project staat uit'); };
+  $('#pr').onclick = () => dlg({ title: 'Project wijzigen', body: `<label class="f"><span>Naam</span><input id="dn" type="text" required maxlength="80" value="${esc(p.name)}"></label><label class="f"><span>Omschrijving</span><input id="dd" type="text" maxlength="120" value="${esc(p.notes || '')}"></label>`,
+    onSubmit: async d => { const { error } = await sb.from('projects').update({ name: $('#dn', d).value.trim(), notes: $('#dd', d).value.trim() || null }).eq('id', pid); if (error) throw new Error(error.message); setTimeout(reload); } });
+  $('#pd').onclick = () => dlg({ title: 'Project verwijderen?', submit: 'Verwijderen', danger: true, body: `<p class="note">“${esc(p.name)}” verdwijnt voor alle leden, met de link en de sleutel. Accounts blijven bestaan. Dit kun je niet ongedaan maken.</p>`,
+    onSubmit: async () => { const { error } = await sb.from('projects').delete().eq('id', pid); if (error) throw new Error(error.message); setTimeout(() => go('#beheer')); } });
+  $('#pk').onclick = () => dlg({ title: 'Nieuwe projectsleutel?', submit: 'Sleutel maken', body: `<p class="note">Je krijgt de sleutel één keer te zien. Plak hem in PLG Studio bij Instellingen › Online tally. Een eventuele oude sleutel werkt daarna niet meer.</p>`,
+    onSubmit: async () => { const r = await call('new-push-key', { project_id: pid }); setTimeout(() => dlg({ title: 'Projectsleutel', submit: '', cancel: 'Klaar',
+      body: `<div class="f"><div class="code">${esc(r.key)}</div></div><div class="row"><button type="button" class="btn sm" id="kc">Kopiëren</button></div><p class="note">Bewaar hem niet in een chat of mail. Kwijt? Maak gewoon een nieuwe.</p>` }) && setTimeout(() => { const b = document.getElementById('kc'); if (b) b.onclick = () => navigator.clipboard.writeText(r.key).then(() => toast('Sleutel gekopieerd')); })); } });
+}
+
+async function viewAccounts() {
+  const [{ data: users }, { data: projs }] = await Promise.all([sb.from('profiles').select('*').order('name'), sb.from('projects').select('id, name').order('name')]);
+  app.innerHTML = `<main class="wrap"><div class="top">${LOGO}<h1>Accounts</h1></div>
+    <div class="group">${(users || []).map(u => `<button class="row" data-u="${esc(u.id)}"><span class="dot ${u.active ? 'on' : 'off'}" aria-hidden="true"></span><span class="main"><b>${esc(u.name)}</b><small>@${esc(u.username)}${u.must_change_pw ? ' · tijdelijk wachtwoord' : ''}</small></span>${u.is_admin ? '<span class="pill blue">Beheer</span>' : ''}${CHEV}</button>`).join('')}
+      <button class="row" id="na"><span class="main"><b class="blue">+ Nieuw account</b></span></button></div>
+    <div class="btns"><button class="btn" id="bb">‹ Beheer</button></div></main>`;
+  $('#bb').onclick = () => go('#beheer');
+  const reload = () => viewAccounts();
+  $('#na').onclick = () => dlg({ title: 'Nieuw account', submit: 'Aanmaken',
+    body: `<label class="f"><span>Naam</span><input id="an" type="text" required maxlength="60"></label>
+      <label class="f"><span>Gebruikersnaam</span><input id="au" type="text" required autocapitalize="none" spellcheck="false" pattern="[a-zA-Z0-9._\\-]{2,32}"></label>
+      <label class="f"><span>Tijdelijk wachtwoord (min. 8 tekens)</span><input id="ap" type="text" required minlength="8" autocomplete="off"></label>
+      ${(projs || []).map(p => `<label class="chk"><span>${esc(p.name)}</span><input type="checkbox" data-pj="${esc(p.id)}"></label>`).join('')}
+      <label class="chk"><span>Beheerder</span><input type="checkbox" id="aa"></label>`,
+    onSubmit: async d => { await call('create-user', { name: $('#an', d).value, username: $('#au', d).value, password: $('#ap', d).value, is_admin: $('#aa', d).checked, projects: [...d.querySelectorAll('[data-pj]:checked')].map(c => c.dataset.pj) }); toast('Account gemaakt. Bij de eerste keer inloggen kiest diegene een eigen wachtwoord.'); setTimeout(reload); } });
+  app.querySelectorAll('[data-u]').forEach(b => b.onclick = () => {
+    const u = users.find(x => x.id === b.dataset.u), self = u.id === ME.id;
+    const d = dlg({ title: u.name, submit: 'Opslaan',
+      body: `<label class="f"><span>Naam</span><input id="en" type="text" required maxlength="60" value="${esc(u.name)}"></label>
+        <label class="f"><span>Gebruikersnaam</span><input id="eu" type="text" required autocapitalize="none" spellcheck="false" value="${esc(u.username)}"></label>
+        ${self ? '' : `<label class="chk"><span>Account actief</span><input type="checkbox" id="ea" ${u.active ? 'checked' : ''}></label><label class="chk"><span>Beheerder</span><input type="checkbox" id="eb" ${u.is_admin ? 'checked' : ''}></label>`}
+        <div class="row"><button type="button" class="btn sm" id="ep">Nieuw tijdelijk wachtwoord</button>${self ? '' : '<button type="button" class="btn sm danger" id="ed">Verwijderen</button>'}</div>`,
+      onSubmit: async dd => { const body = { id: u.id, name: $('#en', dd).value }; if ($('#eu', dd).value.trim().toLowerCase() !== u.username) body.username = $('#eu', dd).value; if (!self) { body.active = $('#ea', dd).checked; body.is_admin = $('#eb', dd).checked; } await call('update-user', body); toast('Opgeslagen'); setTimeout(reload); } });
+    $('#ep', d).onclick = () => { d.close(); d.remove(); dlg({ title: 'Nieuw tijdelijk wachtwoord', submit: 'Instellen', body: `<label class="f"><span>Wachtwoord voor ${esc(u.name)} (min. 8 tekens)</span><input id="np" type="text" required minlength="8" autocomplete="off"></label><p class="note">${self ? '' : 'Bij de volgende keer inloggen moet diegene een eigen wachtwoord kiezen.'}</p>`,
+      onSubmit: async dd => { await call('set-password', { id: u.id, password: $('#np', dd).value }); toast('Wachtwoord ingesteld'); setTimeout(reload); } }); };
+    const del = $('#ed', d); if (del) del.onclick = () => { d.close(); d.remove(); dlg({ title: `${u.name} verwijderen?`, submit: 'Verwijderen', danger: true, body: `<p class="note">Het account en alle projectkoppelingen verdwijnen. Dit kun je niet ongedaan maken.</p>`,
+      onSubmit: async () => { await call('delete-user', { id: u.id }); toast('Verwijderd'); setTimeout(reload); } }); };
+  });
+}
+
+sb.auth.onAuthStateChange((ev) => { if (ev === 'SIGNED_OUT') { ME = null; } });
+route();
+</script>
+</body>
+</html>
